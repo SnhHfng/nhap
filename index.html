@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Secret Letters ✨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap');
+
+  :root {
+    --pink-light: #fce4ec;
+    --pink-mid: #f8bbd0;
+    --pink-deep: #f48fb1;
+    --pink-accent: #e91e8c;
+    --lego-yellow: #ffd700;
+    --lego-stud: #f0c800;
+    --lego-shadow: #c8a000;
+    --lego-white: #ffffff;
+    --lego-white-shadow: #d0d0d0;
+    --lego-dark: #2c2c2c;
+    --lego-red: #e3001b;
+    --lego-blue: #006cb7;
+    --sparkle1: #ff80ab;
+    --sparkle2: #ea80fc;
+    --sparkle3: #ffff8d;
+    --sparkle4: #b9f6ca;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--pink-light);
+    position: relative;
+  }
+
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, #fde8f0 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, #f8d7e8 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, #fff0f5 0%, transparent 70%),
+      linear-gradient(135deg, #fce4ec 0%, #ffd6e7 50%, #ffe0f0 100%);
+    z-index: 0;
+  }
+
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    animation: sparkleFloat linear infinite;
+  }
+  .sparkle::before {
+    content: '✦';
+    font-size: var(--sz);
+    color: var(--col);
+    opacity: 0;
+    animation: sparklePulse var(--dur) ease-in-out infinite var(--del);
+    display: block;
+    filter: drop-shadow(0 0 4px var(--col));
+  }
+  .sparkle.star::before { content: '★'; }
+  .sparkle.gem::before { content: '◆'; }
+  .sparkle.heart::before { content: '♥'; }
+  .sparkle.moon::before { content: '✦'; }
+
+  @keyframes sparkleFloat {
+    0% { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-10vh) rotate(360deg); }
+  }
+  @keyframes sparklePulse {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.9; transform: scale(1.2); }
+  }
+
+  .glitter-dot {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: glitterAnim ease-in-out infinite;
+  }
+  @keyframes glitterAnim {
+    0%, 100% { opacity: 0.2; transform: scale(1) translateY(0); }
+    50% { opacity: 0.9; transform: scale(1.5) translateY(-10px); }
+  }
+
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .page.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.95);
+  }
+
+  .lego-block {
+    position: relative;
+    border-radius: 4px;
+    image-rendering: pixelated;
+  }
+
+  #login-page { z-index: 20; }
+
+  .login-popup {
+    background: #b7e1b8;
+    border-radius: 6px;
+    padding: 0;
+    box-shadow: 0 8px 0 #4a7d4b, 0 10px 20px rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5);
+    width: 360px;
+    overflow: hidden;
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    position: relative;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5) translateY(30px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .lego-studs {
+    display: flex;
+    gap: 10px;
+    padding: 10px 16px 0;
+    background: #b7e1b8;
+  }
+  .stud {
+    width: 22px;
+    height: 22px;
+    background: #9ed49f;
+    border-radius: 50%;
+    border-top: 3px solid rgba(255,255,255,0.7);
+    border-left: 3px solid rgba(255,255,255,0.4);
+    box-shadow: 0 3px 0 #4a7d4b, inset 0 -1px 0 rgba(0,0,0,0.1);
+  }
+
+  .popup-header {
+    background: #2e7d32;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+  }
+  .popup-header-studs {
+    display: flex;
+    gap: 6px;
+    background: #b7e1b8;
+    padding: 8px 16px 0;
+  }
+  .popup-header-studs .stud { width: 18px; height: 18px; }
+
+  .popup-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    letter-spacing: 1px;
+  }
+  .lego-minifig { width: 36px; height: 36px; flex-shrink: 0; }
+
+  .popup-body {
+    background: #b7e1b8;
+    padding: 20px;
+  }
+  .lego-input-wrap { margin-bottom: 14px; }
+  .lego-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #1a3a1a;
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .lego-input {
+    width: 100%;
+    padding: 10px 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #1a3a1a;
+    background: #f0fff0;
+    border: none;
+    border-radius: 4px;
+    outline: none;
+    box-shadow: 0 4px 0 #4a7d4b, inset 2px 2px 0 rgba(0,0,0,0.06), inset 0 0 0 2px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+    letter-spacing: 1px;
+  }
+  .lego-input:focus {
+    box-shadow: 0 4px 0 #4a7d4b, inset 2px 2px 0 rgba(0,0,0,0.06), 0 0 0 3px rgba(0,200,83,0.4);
+  }
+  .lego-btn {
+    width: 100%;
+    padding: 12px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #fff;
+    background: #2e7d32;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 0 #1a4a1e, inset 0 2px 0 rgba(255,255,255,0.3);
+    transition: all 0.1s;
+    margin-top: 6px;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    position: relative;
+    top: 0;
+  }
+  .lego-btn:hover { background: #388e3c; transform: translateY(-1px); box-shadow: 0 7px 0 #1a4a1e, inset 0 2px 0 rgba(255,255,255,0.3); }
+  .lego-btn:active { top: 4px; box-shadow: 0 2px 0 #1a4a1e, inset 0 2px 0 rgba(255,255,255,0.3); }
+
+  .lego-divider {
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #4a7d4b 0px, #4a7d4b 8px, #7cb87d 8px, #7cb87d 16px);
+    margin: 14px 0;
+    border-radius: 2px;
+  }
+  .popup-studs-bottom { display: flex; gap: 10px; padding: 0 16px 10px; background: #b7e1b8; }
+  .popup-shadow-strip { height: 6px; background: #4a7d4b; border-radius: 0 0 6px 6px; }
+
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+  }
+  .error-msg {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--lego-red);
+    text-align: center;
+    margin-top: 8px;
+    min-height: 14px;
+  }
+
+  #letters-page { z-index: 15; opacity: 0; pointer-events: none; transform: scale(0.95); }
+  #letters-page.visible { opacity: 1; pointer-events: all; transform: scale(1); }
+
+  .letters-title {
+    position: fixed;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: var(--pink-accent);
+    text-shadow: 3px 3px 0 rgba(255,255,255,0.8), -1px -1px 0 rgba(0,0,0,0.1);
+    letter-spacing: 3px;
+    white-space: nowrap;
+    z-index: 16;
+    animation: titleBounce 2s ease-in-out infinite;
+  }
+  @keyframes titleBounce {
+    0%,100%{transform: translateX(-50%) translateY(0)}
+    50%{transform: translateX(-50%) translateY(-6px)}
+  }
+
+  .letters-container {
+    display: flex;
+    gap: 28px;
+    align-items: flex-end;
+    padding: 20px;
+    z-index: 16;
+    position: relative;
+    margin-top: 120px;
+  }
+
+  .envelope-wrap {
+    position: relative;
+    cursor: pointer;
+    animation: envFloat ease-in-out infinite;
+  }
+  .envelope-wrap:nth-child(1) { animation-duration: 3.2s; animation-delay: 0s; }
+  .envelope-wrap:nth-child(2) { animation-duration: 3.8s; animation-delay: 0.5s; }
+  .envelope-wrap:nth-child(3) { animation-duration: 3.5s; animation-delay: 1s; }
+  @keyframes envFloat {
+    0%,100%{transform:translateY(0) rotate(-1deg)}
+    50%{transform:translateY(-12px) rotate(1deg)}
+  }
+  .envelope-wrap:hover {
+    animation: none;
+    transform: translateY(-16px) rotate(0deg) scale(1.05);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 20;
+  }
+
+  .envelope { width: 160px; position: relative; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15)); }
+
+  .env-studs-top {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 10px 0;
+    background: #f0f0f0;
+    border-radius: 4px 4px 0 0;
+  }
+  .env-stud {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border-top: 3px solid rgba(255,255,255,0.7);
+    border-left: 2px solid rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .env-stud.white { background: #e8e8e8; box-shadow: 0 2px 0 #b0b0b0; }
+
+  .env-body {
+    background: #ffffff;
+    border-radius: 0 0 6px 6px;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 0 #c0c0c0, inset 0 0 0 2px rgba(0,0,0,0.05);
+  }
+  .env-flap {
+    width: 100%;
+    height: 0;
+    border-left: 80px solid transparent;
+    border-right: 80px solid transparent;
+    border-top: 52px solid #f0f0f0;
+    position: relative;
+    transition: border-top-color 0.3s;
+  }
+  .env-flap::after {
+    content: '';
+    position: absolute;
+    top: -52px; left: -80px;
+    width: 0; height: 0;
+    border-left: 80px solid transparent;
+    border-right: 80px solid transparent;
+    border-top: 52px solid rgba(0,0,0,0.05);
+  }
+  .env-flap-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(0,0,0,0.08); }
+
+  .env-main {
+    padding: 12px 12px 14px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+  }
+  .env-main::before { content:''; position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-bottom: 50px solid #f0f0f0; border-right: 80px solid transparent; }
+  .env-main::after  { content:''; position: absolute; bottom: 0; right: 0; width: 0; height: 0; border-bottom: 50px solid #f0f0f0; border-left: 80px solid transparent; }
+
+  .env-seal {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; z-index: 2;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.5);
+    border: 3px solid rgba(255,255,255,0.6);
+    flex-shrink: 0;
+  }
+  .env-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    text-align: center;
+    z-index: 2;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+  }
+  .env-shadow-strip { height: 5px; border-radius: 0 0 6px 6px; }
+
+  .envelope-wrap:nth-child(1) .env-studs-top { background: #fce4ec; }
+  .envelope-wrap:nth-child(1) .env-stud.white { background: #f8bbd0; box-shadow: 0 2px 0 #e48faa; }
+  .envelope-wrap:nth-child(1) .env-flap { border-top-color: #fce4ec; }
+  .envelope-wrap:nth-child(1) .env-main::before, .envelope-wrap:nth-child(1) .env-main::after { border-bottom-color: #fce4ec; }
+  .envelope-wrap:nth-child(1) .env-seal { background: linear-gradient(135deg, #e91e8c, #f06292); color: white; }
+  .envelope-wrap:nth-child(1) .env-label { color: #ad1457; }
+  .envelope-wrap:nth-child(1) .env-shadow-strip { background: #e48faa; }
+  .envelope-wrap:nth-child(1) .env-body { border-color: #f8bbd0; }
+
+  .envelope-wrap:nth-child(2) .env-studs-top { background: #ede7f6; }
+  .envelope-wrap:nth-child(2) .env-stud.white { background: #d1c4e9; box-shadow: 0 2px 0 #9575cd; }
+  .envelope-wrap:nth-child(2) .env-flap { border-top-color: #ede7f6; }
+  .envelope-wrap:nth-child(2) .env-main::before, .envelope-wrap:nth-child(2) .env-main::after { border-bottom-color: #ede7f6; }
+  .envelope-wrap:nth-child(2) .env-seal { background: linear-gradient(135deg, #7c4dff, #9c6bff); color: white; }
+  .envelope-wrap:nth-child(2) .env-label { color: #4527a0; }
+  .envelope-wrap:nth-child(2) .env-shadow-strip { background: #9575cd; }
+
+  .envelope-wrap:nth-child(3) .env-studs-top { background: #e8f5e9; }
+  .envelope-wrap:nth-child(3) .env-stud.white { background: #c8e6c9; box-shadow: 0 2px 0 #66bb6a; }
+  .envelope-wrap:nth-child(3) .env-flap { border-top-color: #e8f5e9; }
+  .envelope-wrap:nth-child(3) .env-main::before, .envelope-wrap:nth-child(3) .env-main::after { border-bottom-color: #e8f5e9; }
+  .envelope-wrap:nth-child(3) .env-seal { background: linear-gradient(135deg, #00c853, #69f0ae); color: white; }
+  .envelope-wrap:nth-child(3) .env-label { color: #1b5e20; }
+  .envelope-wrap:nth-child(3) .env-shadow-strip { background: #66bb6a; }
+
+  .env-hover-hint {
+    position: absolute;
+    bottom: -32px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    background: var(--lego-dark);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .env-hover-hint::before {
+    content: '';
+    position: absolute;
+    top: -5px; left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 5px solid var(--lego-dark);
+  }
+  .envelope-wrap:hover .env-hover-hint { opacity: 1; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal-box {
+    transform: scale(0.7) translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 500px;
+    width: 94%;
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffd700 #fff8e1;
+  }
+  .modal-box::-webkit-scrollbar { width: 6px; }
+  .modal-box::-webkit-scrollbar-track { background: #fff8e1; border-radius: 3px; }
+  .modal-box::-webkit-scrollbar-thumb { background: #ffd700; border-radius: 3px; }
+  .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+
+  .modal-card {
+    background: var(--lego-yellow);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 0 var(--lego-shadow), 0 14px 30px rgba(0,0,0,0.3);
+  }
+  .modal-studs { display: flex; gap: 8px; padding: 8px 14px 0; }
+  .modal-stud { width: 18px; height: 18px; border-radius: 50%; border-top: 3px solid rgba(255,255,255,0.6); box-shadow: 0 2px 0 var(--lego-shadow); }
+
+  .modal-header {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.15);
+  }
+  .modal-header-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    letter-spacing: 1px;
+  }
+  .modal-close {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #fff;
+    background: rgba(0,0,0,0.2);
+    border: none;
+    border-radius: 4px;
+    width: 28px; height: 28px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    padding-bottom: 2px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+  .modal-close:hover { transform: scale(1.1); }
+  .modal-close:active { transform: scale(0.95); }
+
+  .modal-content { padding: 18px; background: var(--lego-yellow); }
+  .modal-inner {
+    background: #fff;
+    border-radius: 4px;
+    padding: 18px;
+    box-shadow: 0 4px 0 #c8a000, inset 2px 2px 0 rgba(0,0,0,0.05);
+  }
+  .modal-inner p { font-size: 13px; line-height: 1.7; color: #333; margin-bottom: 10px; }
+  .modal-inner p:last-child { margin-bottom: 0; }
+  .modal-inner .big-emoji { font-size: 40px; text-align: center; display: block; margin-bottom: 12px; }
+  .modal-inner h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #333;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+  .pixel-divider {
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #ffd700 0,#ffd700 6px,#ffcc00 6px,#ffcc00 12px);
+    margin: 12px 0;
+    border-radius: 2px;
+  }
+  .modal-shadow-strip { height: 5px; border-radius: 0 0 6px 6px; background: var(--lego-shadow); }
+
+  .logout-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--pink-accent);
+    background: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    z-index: 17;
+    box-shadow: 0 4px 0 #ddd, 0 2px 8px rgba(0,0,0,0.1);
+    letter-spacing: 0.5px;
+    transition: all 0.1s;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .logout-btn.show { opacity: 1; pointer-events: all; }
+  .logout-btn:hover { background: #fff5f9; }
+  .logout-btn:active { top: 22px; box-shadow: 0 2px 0 #ddd; }
+
+  .deco-brick {
+    position: fixed;
+    border-radius: 3px;
+    z-index: 2;
+    pointer-events: none;
+    animation: brickFloat ease-in-out infinite;
+  }
+  @keyframes brickFloat {
+    0%,100%{transform:translateY(0) rotate(var(--rot))}
+    50%{transform:translateY(-8px) rotate(calc(var(--rot) + 5deg))}
+  }
+  .deco-brick::before {
+    content:'';
+    position: absolute;
+    top: -6px; left: 4px;
+    width: 10px; height: 6px;
+    border-radius: 50% 50% 0 0;
+    background: inherit;
+    filter: brightness(1.1);
+    box-shadow: 16px 0 0 -1px;
+  }
+
+  .letters-subtitle {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 24px;
+    color: #e91e8c;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.8), -1px -1px 0 rgba(0,0,0,0.1);
+    letter-spacing: 2px;
+    z-index: 16;
+  }
+
+  /* =============================================
+     LEGO PHOTO FRAMES
+     ============================================= */
+
+  .lego-photos-section { margin-top: 18px; }
+
+  .lego-photos-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #999;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lego-photos-label::before,
+  .lego-photos-label::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #e0e0e0 0, #e0e0e0 4px, transparent 4px, transparent 8px);
+  }
+
+  /* Grid 1: wide top + 2 square bottom */
+  .photo-grid-1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 10px;
+  }
+  .photo-grid-1 .lego-frame:first-child { grid-column: 1 / -1; }
+
+  /* Grid 2: 3 equal */
+  .photo-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Grid 3: tall left + 2 stacked right */
+  .photo-grid-3 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+  .photo-grid-3 .lego-frame:first-child { grid-row: 1 / -1; }
+
+  /* The frame */
+  .lego-frame {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .lego-frame:hover { transform: translateY(-5px) rotate(-1.5deg) scale(1.04); z-index: 5; }
+
+  .lego-frame-border {
+    padding: 7px 7px 22px 7px;
+    border-radius: 5px;
+    position: relative;
+    box-shadow: 0 5px 0 var(--fshadow, #b0b0b0), 0 7px 16px rgba(0,0,0,0.2);
+    background: var(--fbg, #f0f0f0);
+  }
+
+  /* corner studs bottom-left and bottom-right */
+  .lego-frame-border::before,
+  .lego-frame-border::after {
+    content: '';
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--fstud, #d0d0d0);
+    border-top: 2px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 0 var(--fshadow, #b0b0b0);
+    z-index: 2;
+  }
+  .lego-frame-border::before { bottom: 7px; left: 7px; }
+  .lego-frame-border::after  { bottom: 7px; right: 7px; }
+
+  .lego-frame-studs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .lego-frame-stud {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border-top: 2px solid rgba(255,255,255,0.65);
+    background: var(--fstud, #d0d0d0);
+    box-shadow: 0 2px 0 var(--fshadow, #b0b0b0);
+  }
+
+  /* photo slot */
+  .lego-frame-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 2px;
+    overflow: hidden;
+    display: block;
+    position: relative;
+    background: #ddd;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .lego-frame.wide .lego-frame-img { aspect-ratio: 16 / 9; }
+  .lego-frame.tall .lego-frame-img { aspect-ratio: unset; flex: 1; }
+  .lego-frame-border.flex-col { height: 100%; display: flex; flex-direction: column; }
+
+  .lego-frame-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* placeholder */
+  .lego-ph {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    position: relative;
+    background: var(--ph-bg, #ececec);
+  }
+  /* minecraft pixel grid overlay */
+  .lego-ph::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 8px 8px;
+    pointer-events: none;
+  }
+  .ph-icon { font-size: 24px; line-height: 1; position: relative; z-index: 1; }
+  .ph-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 5px;
+    color: var(--ph-txt, #aaa);
+    letter-spacing: 0.5px;
+    text-align: center;
+    line-height: 1.9;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* caption strip */
+  .lego-frame-cap {
+    position: absolute;
+    bottom: 6px; left: 20px; right: 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 5px;
+    text-align: center;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--fcap, #666);
+  }
+
+  /* ---- colour themes ---- */
+
+  /* Pink / Letter 1 */
+  .fp .lego-frame-border { --fbg:#fce4ec; --fshadow:#c2607a; --fstud:#f48fb1; }
+  .fp .lego-frame-stud   { background:#f48fb1; box-shadow:0 2px 0 #c2607a; }
+  .fp .lego-frame-cap    { color:#ad1457; }
+  .fp .lego-ph           { --ph-bg:#fce4ec; background:#fce4ec; }
+  .fp .ph-text           { color:#e48faa; }
+
+  /* Purple / Letter 2 */
+  .fpu .lego-frame-border { --fbg:#ede7f6; --fshadow:#6a3ab2; --fstud:#b39ddb; }
+  .fpu .lego-frame-stud   { background:#b39ddb; box-shadow:0 2px 0 #6a3ab2; }
+  .fpu .lego-frame-cap    { color:#4527a0; }
+  .fpu .lego-ph           { --ph-bg:#ede7f6; background:#ede7f6; }
+  .fpu .ph-text           { color:#9575cd; }
+
+  /* Mint / Letter 3 */
+  .fm .lego-frame-border  { --fbg:#e8f5e9; --fshadow:#388e3c; --fstud:#a5d6a7; }
+  .fm .lego-frame-stud    { background:#a5d6a7; box-shadow:0 2px 0 #388e3c; }
+  .fm .lego-frame-cap     { color:#1b5e20; }
+  .fm .lego-ph            { --ph-bg:#e8f5e9; background:#e8f5e9; }
+  .fm .ph-text            { color:#66bb6a; }
+
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div id="sparkles-container"></div>
+
+<!-- DECORATIVE BRICKS -->
+<div class="deco-brick" style="width:36px;height:18px;background:#f8bbd0;top:10%;left:5%;--rot:-10deg;animation-duration:4s;box-shadow:0 3px 0 #e48faa;"></div>
+<div class="deco-brick" style="width:54px;height:18px;background:#e1bee7;top:20%;right:8%;--rot:8deg;animation-duration:3.5s;animation-delay:0.5s;box-shadow:0 3px 0 #ba68c8;"></div>
+<div class="deco-brick" style="width:36px;height:18px;background:#b2dfdb;bottom:25%;left:7%;--rot:5deg;animation-duration:4.5s;animation-delay:1s;box-shadow:0 3px 0 #4db6ac;"></div>
+<div class="deco-brick" style="width:54px;height:18px;background:#fff9c4;bottom:15%;right:6%;--rot:-6deg;animation-duration:3.8s;animation-delay:0.8s;box-shadow:0 3px 0 #f9a825;"></div>
+<div class="deco-brick" style="width:36px;height:18px;background:#ffccbc;top:65%;left:12%;--rot:12deg;animation-duration:5s;animation-delay:1.5s;box-shadow:0 3px 0 #ff8a65;"></div>
+<div class="deco-brick" style="width:36px;height:18px;background:#bbdefb;top:40%;right:5%;--rot:-8deg;animation-duration:4.2s;animation-delay:0.3s;box-shadow:0 3px 0 #42a5f5;"></div>
+
+<!-- LOGIN PAGE -->
+<div class="page" id="login-page">
+  <div class="login-popup" id="popup">
+    <div class="lego-studs">
+      <div class="stud"></div><div class="stud"></div><div class="stud"></div>
+      <div class="stud"></div><div class="stud"></div><div class="stud"></div>
+    </div>
+    <div class="popup-header">
+      <svg class="lego-minifig" viewBox="0 0 36 36" fill="none">
+        <rect x="10" y="2" width="16" height="14" rx="3" fill="#ffd700"/>
+        <rect x="13" y="6" width="4" height="3" rx="1" fill="#333"/>
+        <rect x="19" y="6" width="4" height="3" rx="1" fill="#333"/>
+        <rect x="14" y="12" width="8" height="2" rx="1" fill="#e91e8c"/>
+        <rect x="8" y="17" width="20" height="12" rx="2" fill="#e91e8c"/>
+        <rect x="13" y="20" width="10" height="5" rx="1" fill="#fff" opacity="0.3"/>
+        <rect x="2" y="17" width="6" height="10" rx="2" fill="#ffd700"/>
+        <rect x="28" y="17" width="6" height="10" rx="2" fill="#ffd700"/>
+        <rect x="9" y="30" width="7" height="5" rx="1" fill="#333"/>
+        <rect x="20" y="30" width="7" height="5" rx="1" fill="#333"/>
+      </svg>
+      <div class="popup-title">SECRET LOGIN</div>
+    </div>
+    <div class="popup-body">
+      <div class="lego-input-wrap">
+        <label class="lego-label">USERNAME</label>
+        <input class="lego-input" type="text" id="username" placeholder="enter name..." autocomplete="off"/>
+      </div>
+      <div class="lego-input-wrap">
+        <label class="lego-label">PASSWORD</label>
+        <input class="lego-input" type="password" id="password" placeholder="••••••••" autocomplete="off"/>
+      </div>
+      <div class="lego-divider"></div>
+      <button class="lego-btn" onclick="tryLogin()">▶ START GAME</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+    <div class="popup-studs-bottom">
+      <div class="stud"></div><div class="stud"></div><div class="stud"></div>
+      <div class="stud"></div><div class="stud"></div><div class="stud"></div>
+    </div>
+    <div class="popup-shadow-strip"></div>
+  </div>
+</div>
+
+<!-- LETTERS PAGE -->
+<div class="page" id="letters-page">
+  <div class="letters-title">✦ SECRET LETTERS ✦</div>
+  <div class="letters-subtitle" id="letters-subtitle"></div>
+  <div class="letters-container">
+    <!-- Letter 1 -->
+    <div class="envelope-wrap" onclick="openModal(1)">
+      <div class="envelope">
+        <div class="env-studs-top">
+          <div class="env-stud white"></div><div class="env-stud white"></div>
+          <div class="env-stud white"></div><div class="env-stud white"></div><div class="env-stud white"></div>
+        </div>
+        <div class="env-body">
+          <div class="env-flap"><div class="env-flap-line"></div></div>
+          <div class="env-main">
+            <div class="env-seal">💌</div>
+            <div class="env-label">LETTER ONE<br>♥ OPEN ME ♥</div>
+          </div>
+        </div>
+        <div class="env-shadow-strip"></div>
+      </div>
+      <div class="env-hover-hint">Click to open!</div>
+    </div>
+    <!-- Letter 2 -->
+    <div class="envelope-wrap" onclick="openModal(2)">
+      <div class="envelope">
+        <div class="env-studs-top">
+          <div class="env-stud white"></div><div class="env-stud white"></div>
+          <div class="env-stud white"></div><div class="env-stud white"></div><div class="env-stud white"></div>
+        </div>
+        <div class="env-body">
+          <div class="env-flap"><div class="env-flap-line"></div></div>
+          <div class="env-main">
+            <div class="env-seal">⭐</div>
+            <div class="env-label">LETTER TWO<br>★ SURPRISE ★</div>
+          </div>
+        </div>
+        <div class="env-shadow-strip"></div>
+      </div>
+      <div class="env-hover-hint">Click to open!</div>
+    </div>
+    <!-- Letter 3 -->
+    <div class="envelope-wrap" onclick="openModal(3)">
+      <div class="envelope">
+        <div class="env-studs-top">
+          <div class="env-stud white"></div><div class="env-stud white"></div>
+          <div class="env-stud white"></div><div class="env-stud white"></div><div class="env-stud white"></div>
+        </div>
+        <div class="env-body">
+          <div class="env-flap"><div class="env-flap-line"></div></div>
+          <div class="env-main">
+            <div class="env-seal">🌸</div>
+            <div class="env-label">LETTER THREE<br>✿ FOR YOU ✿</div>
+          </div>
+        </div>
+        <div class="env-shadow-strip"></div>
+      </div>
+      <div class="env-hover-hint">Click to open!</div>
+    </div>
+  </div>
+</div>
+
+<button class="logout-btn" id="logout-btn" onclick="logout()">⬅ LOGOUT</button>
+
+<!-- ===== MODAL 1 — PINK ===== -->
+<div class="modal-overlay" id="modal-1">
+  <div class="modal-box">
+    <div class="modal-card">
+      <div class="modal-studs" style="background:#fce4ec;">
+        <div class="modal-stud" style="background:#f48fb1;box-shadow:0 2px 0 #e48faa;"></div>
+        <div class="modal-stud" style="background:#f48fb1;box-shadow:0 2px 0 #e48faa;"></div>
+        <div class="modal-stud" style="background:#f48fb1;box-shadow:0 2px 0 #e48faa;"></div>
+        <div class="modal-stud" style="background:#f48fb1;box-shadow:0 2px 0 #e48faa;"></div>
+      </div>
+      <div class="modal-header" style="background:#e91e8c;">
+        <div class="modal-header-title">💌 LETTER ONE</div>
+        <button class="modal-close" onclick="closeModal(1)">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="modal-inner">
+          <span class="big-emoji">💌</span>
+          <h3>A NOTE FOR YOU</h3>
+          <div class="pixel-divider"></div>
+          <p>Hé lô chanh! Đây là bức thư đầu tiên dành riêng cho chanh. Mỗi khoảnh khắc đều là một món quà nhỏ được gói ghém bằng tình yêu thương.</p>
+          <p>Thế nên hãy luôn mỉm cười nhé, vì nụ cười có thể hong khô tất cả!!!!</p>
+          <p></p>
+          <p>Lời chúc đầu tiên là chúc về Sự nghiệp - Học vấn. Không quan trọng là fail bao nhiêu lần, quan trọng là không từ bỏ, thành công đến từ trong tim 😻😻. </p>
+          <p>Chúc chanh vững tin dù là bất kỳ lựa chọn nào (chọn sai thì chọn lại), gặp ít chênh vênh bão lòng phân vân, đưa ra quyết định quyết đoán, bách phát bách trúng. Vẫn quan trọng nhất là cân bằng sức khỏe, tránh lam lụng quá sức🏋️‍♀️.</p>
+
+          <!-- PHOTO FRAMES — letter 1: wide top + 2 square -->
+          <div class="lego-photos-section">
+            <div class="lego-photos-label">📸 memories</div>
+            <div class="photo-grid-1 fp">
+
+              <div class="lego-frame wide fp">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <!-- 👉 thay src="" bằng đường dẫn ảnh của bạn -->
+                    <img src="839243421920553454.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🌸</div>
+                      <div class="ph-text">PHOTO 1<br>PASTE IMG HERE</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">♥ photo 1 ♥</div>
+                </div>
+              </div>
+
+              <div class="lego-frame fp">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="613411066857574691.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">💕</div>
+                      <div class="ph-text">PHOTO 2<br>PASTE IMG</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">♥ photo 2 ♥</div>
+                </div>
+              </div>
+
+              <div class="lego-frame fp">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="2545749731026398065.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🌺</div>
+                      <div class="ph-text">PHOTO 3<br>PASTE IMG</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">♥ photo 3 ♥</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-shadow-strip" style="background:#c8096a;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL 2 — PURPLE ===== -->
+<div class="modal-overlay" id="modal-2">
+  <div class="modal-box">
+    <div class="modal-card">
+      <div class="modal-studs" style="background:#ede7f6;">
+        <div class="modal-stud" style="background:#b39ddb;box-shadow:0 2px 0 #7c4dff;"></div>
+        <div class="modal-stud" style="background:#b39ddb;box-shadow:0 2px 0 #7c4dff;"></div>
+        <div class="modal-stud" style="background:#b39ddb;box-shadow:0 2px 0 #7c4dff;"></div>
+        <div class="modal-stud" style="background:#b39ddb;box-shadow:0 2px 0 #7c4dff;"></div>
+      </div>
+      <div class="modal-header" style="background:#7c4dff;">
+        <div class="modal-header-title">⭐ LETTER TWO</div>
+        <button class="modal-close" onclick="closeModal(2)">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="modal-inner">
+          <span class="big-emoji">🌟</span>
+          <h3>A MAGICAL SURPRISE</h3>
+          <div class="pixel-divider"></div>
+          <p>Chanh đã mở được bức thư thứ hai rồi😱😱 Đây là bằng chứng rằng chanh thật sự dũng cảm và tò mò.</p>
+          <p>Lời chúc thứ hai dành cho Sức khỏe tinh thần. </p>
+          <p>🎇✨Too hard to wish you could be the happiest girl, but hope you can be the most positive and optimistic and cheerful and carefree in your story life 🌸✨</p>
+          <p></p>
+          <p>Carpe diem 🤞</p>
+
+          <!-- PHOTO FRAMES — letter 2: 3 equal columns -->
+          <div class="lego-photos-section">
+            <div class="lego-photos-label">📸 memories</div>
+            <div class="photo-grid-2 fpu">
+
+              <div class="lego-frame fpu">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="2569293150199461787.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">⭐</div>
+                      <div class="ph-text">PHOTO 1</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">★ photo 1 ★</div>
+                </div>
+              </div>
+
+              <div class="lego-frame fpu">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="3876234237604010943.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">💜</div>
+                      <div class="ph-text">PHOTO 2</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">★ photo 2 ★</div>
+                </div>
+              </div>
+
+              <div class="lego-frame fpu">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="3329596082975919035 (1).jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🌙</div>
+                      <div class="ph-text">PHOTO 3</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">★ photo 3 ★</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-shadow-strip" style="background:#4527a0;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL 3 — MINT ===== -->
+<div class="modal-overlay" id="modal-3">
+  <div class="modal-box">
+    <div class="modal-card">
+      <div class="modal-studs" style="background:#e8f5e9;">
+        <div class="modal-stud" style="background:#a5d6a7;box-shadow:0 2px 0 #4caf50;"></div>
+        <div class="modal-stud" style="background:#a5d6a7;box-shadow:0 2px 0 #4caf50;"></div>
+        <div class="modal-stud" style="background:#a5d6a7;box-shadow:0 2px 0 #4caf50;"></div>
+        <div class="modal-stud" style="background:#a5d6a7;box-shadow:0 2px 0 #4caf50;"></div>
+      </div>
+      <div class="modal-header" style="background:#00c853;">
+        <div class="modal-header-title">🌸 LETTER THREE</div>
+        <button class="modal-close" onclick="closeModal(3)">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="modal-inner">
+          <span class="big-emoji">🌸</span>
+          <h3>THE FINAL MESSAGE</h3>
+          <div class="pixel-divider"></div>
+          <p>Đây là bức thư cuối cùng nhưng chưa bao giờ là kết thúc những lời chúc ta giành cho nhau.</p>
+          <p>Everyday is a new chapter in your story life so let write your own story on it. You deserve all the most beautiful in this world 🙆‍♀️🤸‍♂️.</p>
+          <p></p>
+          <p>Lời chúc cuối cùng dành cho ngày của chanh. Chúc chanh có 1 ngày hoàn hảo nhất, dù có gặp điều trái ý thì cũng kệ mẹ vì hôm nay là ngày hoàn hảo nhất. Vì chanh quá xinh đẹp và thông minh nên này khỏi chúc. Bye chanh hẹn chanh vào những lời chúc tiếp theo ở những dịp hệ trọng 🌼.</p>
+
+          <!-- PHOTO FRAMES — letter 3: 1 tall left + 2 stacked right -->
+          <div class="lego-photos-section">
+            <div class="lego-photos-label">📸 memories</div>
+            <div class="photo-grid-3 fm">
+
+              <!-- tall frame left -->
+              <div class="lego-frame fm" style="display:flex;flex-direction:column;">
+                <div class="lego-frame-border flex-col" style="height:100%;display:flex;flex-direction:column;">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img" style="flex:1;aspect-ratio:unset;min-height:120px;">
+                    <img src="3329596082975919035.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🌿</div>
+                      <div class="ph-text">PHOTO 1<br>TALL FRAME</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">✿ photo 1 ✿</div>
+                </div>
+              </div>
+
+              <!-- square top-right -->
+              <div class="lego-frame fm">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="2569293150199461787 (1).jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🌱</div>
+                      <div class="ph-text">PHOTO 2</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">✿ photo 2 ✿</div>
+                </div>
+              </div>
+
+              <!-- square bottom-right -->
+              <div class="lego-frame fm">
+                <div class="lego-frame-border">
+                  <div class="lego-frame-studs">
+                    <div class="lego-frame-stud"></div><div class="lego-frame-stud"></div><div class="lego-frame-stud"></div>
+                  </div>
+                  <div class="lego-frame-img">
+                    <img src="3828638703777123395.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="lego-ph" style="display:flex;">
+                      <div class="ph-icon">🍃</div>
+                      <div class="ph-text">PHOTO 3</div>
+                    </div>
+                  </div>
+                  <div class="lego-frame-cap">✿ photo 3 ✿</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-shadow-strip" style="background:#1b5e20;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// SPARKLES
+const container = document.getElementById('sparkles-container');
+const chars = ['star','gem','heart','moon'];
+const colors = ['#ff80ab','#ea80fc','#ffff8d','#b9f6ca','#80d8ff','#ffd180','#ff9e80','#f48fb1'];
+
+for(let i=0;i<40;i++){
+  const el = document.createElement('div');
+  el.className = 'sparkle ' + chars[i%chars.length];
+  const sz = 10 + Math.random()*16;
+  const col = colors[Math.floor(Math.random()*colors.length)];
+  const dur = 2 + Math.random()*3;
+  const del = Math.random()*4;
+  el.style.cssText = `--sz:${sz}px;--col:${col};--dur:${dur}s;--del:${del}s;left:${Math.random()*100}%;top:${Math.random()*100}%;`;
+  container.appendChild(el);
+}
+
+for(let i=0;i<25;i++){
+  const el = document.createElement('div');
+  el.className = 'glitter-dot';
+  const sz = 3 + Math.random()*5;
+  el.style.cssText = `width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*3}s;opacity:0.6;`;
+  container.appendChild(el);
+}
+
+// LOGIN
+function tryLogin() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const err = document.getElementById('error-msg');
+  if(!u || !p) { err.textContent = '! điền đầy đủ thông tin !'; shake(); return; }
+  err.textContent = '';
+  doLogin();
+}
+
+function shake() {
+  const popup = document.getElementById('popup');
+  popup.classList.remove('shake');
+  void popup.offsetWidth;
+  popup.classList.add('shake');
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && document.getElementById('login-page').style.display !== 'none') tryLogin();
+});
+
+function doLogin() {
+  const username = document.getElementById('username').value;
+  const loginPage = document.getElementById('login-page');
+  const lettersPage = document.getElementById('letters-page');
+  const logoutBtn = document.getElementById('logout-btn');
+  document.getElementById('letters-subtitle').innerText = `✦ FOR ${username.toUpperCase()} ✦`;
+  loginPage.style.opacity = '0';
+  loginPage.style.transform = 'scale(1.05)';
+  loginPage.style.transition = 'opacity 0.4s, transform 0.4s';
+  setTimeout(() => {
+    loginPage.classList.add('hidden');
+    lettersPage.classList.add('visible');
+    logoutBtn.classList.add('show');
+  }, 400);
+}
+
+function logout() {
+  const loginPage = document.getElementById('login-page');
+  const lettersPage = document.getElementById('letters-page');
+  const logoutBtn = document.getElementById('logout-btn');
+  lettersPage.classList.remove('visible');
+  logoutBtn.classList.remove('show');
+  setTimeout(() => {
+    loginPage.classList.remove('hidden');
+    loginPage.style.opacity = '1';
+    loginPage.style.transform = 'scale(1)';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('error-msg').textContent = '';
+  }, 300);
+}
+
+// MODALS
+function openModal(n) { document.getElementById('modal-'+n).classList.add('open'); }
+function closeModal(n) { document.getElementById('modal-'+n).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if(e.target === overlay) overlay.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+</script>
+</body>
+</html>
